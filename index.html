@@ -172,11 +172,6 @@ body.logged-out > *:not(#loginModal):not(script):not(style) {
 }
 body.logged-out #loginModal {
   display: flex !important;
-  position: fixed;
-  inset: 0;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
 }
 
   </style>
@@ -3132,7 +3127,8 @@ window.addEventListener('error', function(e) {
     const pool = [...(state.extraUsers || []), ...USERS];
     const f = pool.find(x => x.username === u && x.pass === p);
     if (!f) { document.getElementById('loginError').textContent = I18N[lang].wrongCreds; return; }
-    state.currentUser = f; saveState(); closeLoginModal(); renderAll();
+    state.currentUser = f; saveState(); closeLoginModal(); renderAll();setTimeout(() => { const d = document.querySelector('[id*="dash" i], [class*="dash" i]'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
+  if (f && f.role === 'admin') { setTimeout(() => { const el = document.getElementById('adminPanel') || document.querySelector('[id^="admin"], [id*="dash" i]'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 350); }
   }
   function logout() { state.currentUser = null; saveState(); renderAll(); }
 
