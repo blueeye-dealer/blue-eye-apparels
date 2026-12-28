@@ -3128,7 +3128,8 @@ window.addEventListener('error', function(e) {
     const f = pool.find(x => x.username === u && x.pass === p);
     if (!f) { document.getElementById('loginError').textContent = I18N[lang].wrongCreds; return; }
     state.currentUser = f; saveState(); closeLoginModal(); renderAll();setTimeout(() => { const d = document.querySelector('[id*="dash" i], [class*="dash" i]'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
-  if (f && f.role === 'admin') { setTimeout(() => { const el = document.getElementById('adminPanel') || document.querySelector('[id^="admin"], [id*="dash" i]'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 350); }
+  if (f && f.role === 'admin') { renderAdminPanels(); setTimeout(() => { const el = document.getElementById('adminPanel') || document.querySelector('[id*="admin" i], [id*="dash" i]'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 200); }
+  
   }
   function logout() { state.currentUser = null; saveState(); renderAll(); }
 
