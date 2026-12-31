@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLUE EYE APPARELS — DMS / SFA (v47.23 Cloud Sync Ready)</title>
+  <style>
+    :root {
+      --bg: #040b1c;
+      --bg-grad:
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.28) 0%, transparent 42%),
+        radial-gradient(circle at 88% 14%, rgba(168, 85, 247, 0.24) 0%, transparent 44%),
+        radial-gradient(circle at 52% 95%, rgba(20, 184, 166, 0.22) 0%, transparent 48%),
+        linear-gradient(155deg, #06132e 0%, #091d47 45%, #040b1c 100%);
+      --panel: linear-gradient(160deg, rgba(18, 46, 99, 0.92), rgba(7, 19, 46, 0.96));
+      --card: linear-gradient(145deg, rgba(25, 63, 130, 0.86), rgba(10, 27, 64, 0.93));
+      --border: rgba(125, 211, 252, 0.30);
+      --text: #f0f7ff;
+      --muted: #9ec0ea;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+
+      --g-admin: linear-gradient(135deg, #0284c7 0%, #4f46e5 58%, #7e22ce 100%);
+      --g-mam:   linear-gradient(135deg, #0d9488 0%, #0284c7 58%, #1d4ed8 100%);
+      --g-dlr:   linear-gradient(135deg, #2563eb 0%, #7c3aed 58%, #db2777 100%);
+      --g-sr:    linear-gradient(135deg, #0ea5e9 0%, #06b6d4 58%, #10b981 100%);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-grad);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .hidden { display: none !important; }
+    #loginGate {
+      position: fixed; inset: 0;
+      background: linear-gradient(155deg, #071636 0%, #040b1c 100%);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 9999;
+    }
+    .login-box {
+      width: 100%; max-width: 380px; background: var(--panel);
+      border: 1px solid rgba(125, 211, 252, 0.42); border-radius: 18px; padding: 22px;
+    }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; }
+    input, select, textarea {
+      width: 100%; padding: 9px 11px; border-radius: 10px;
+      border: 1px solid rgba(125, 211, 252, 0.28); background: rgba(4, 14, 34, 0.85);
+      color: var(--text); font-size: 13px;
+    }
+    button {
+      cursor: pointer; border: none; border-radius: 10px; padding: 8px 12px;
+      font-size: 13px; font-weight: 600;
+      background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%); color: #f8fafc;
+    }
+    button.ghost { background: #10254b; border: 1px solid rgba(125,211,252,.28); }
+    button.ok { background: linear-gradient(180deg, #4ade80, #16a34a); color: #05180c; }
+    .pill {
+      font-size: 11px; padding: 4px 10px; border-radius: 999px;
+      background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%); color: #f0f9ff;
+    }
+    header {
+      position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 6px; padding: 8px 10px;
+      background: rgba(5, 14, 34, 0.98); border-bottom: 1px solid rgba(125, 211, 252, 0.28);
+    }
+    main { max-width: 1120px; margin: 0 auto; padding: 14px; }
+    .panel {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; margin-bottom: 12px;
+    }
+    .sync-dot { font-size: 11px; color: #86efac; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+    th, td { border: 1px solid rgba(125,211,252,.22); padding: 7px 9px; text-align: left; }
+    th { background: rgba(15, 38, 82, 0.9); color: var(--accent); }
+    .drawer {
+      position: fixed; top: 52px; left: 10px; width: 240px; z-index: 80;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 10px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div id="loginGate">
+    <form class="login-box" id="loginForm">
+      <h1 style="font-size:18px;margin-bottom:6px;">BLUE EYE APPARELS</h1>
+      <p id="loginSub" style="font-size:12px;color:var(--muted);margin-bottom:12px;">লগইন করে সিস্টেমে প্রবেশ করুন</p>
+      <label id="lblLoginUser" for="loginUser">Username বা User ID</label>
+      <input id="loginUser" type="text" required />
+      <label id="lblLoginPass" for="loginPass">Password</label>
+      <input id="loginPass" type="password" required />
+      <button id="btnLoginSubmit" type="submit" style="width:100%;margin-top:12px;">লগইন</button>
+      <div id="loginErr" style="color:#ff7b7b;font-size:12px;margin-top:8px;"></div>
+    </form>
+  </div>
+
+  <div id="appShell" class="hidden">
+    <header>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button class="ghost" id="btnMenu" type="button">⋮</button>
+        <strong>BLUE EYE APPARELS</strong>
+        <span class="sync-dot" id="cloudSyncStatus">Cloud: Ready</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button class="ghost" id="btnSyncNow" type="button">Sync Now</button>
+        <button class="ghost" id="btnProfile" type="button">প্রোফাইল</button>
+        <button class="ghost" id="btnLang" type="button">EN</button>
+        <span class="pill" id="sessionPill"></span>
+      </div>
+    </header>
+
+    <nav class="drawer hidden" id="navDrawer">
+      <button class="ghost" data-route="home" type="button">ড্যাশবোর্ড</button>
+      <button class="ghost" data-route="orders" type="button">অর্ডার এন্ট্রি</button>
+      <button class="ghost" data-route="stock" type="button">স্টক ও ডিলার স্টক</button>
+      <button class="ghost" data-route="payments" type="button">রিটার্ন ও পেমেন্ট</button>
+      <button class="ghost" type="button" onclick="openBlueEyeCloudSettings()">Database Setup</button>
+      <button class="ghost" id="btnLogout" type="button">লগআউট</button>
+    </nav>
+
+    <main id="viewRoot"></main>
+  </div>
+
+  <!-- Supabase Cloud Sync (erp_snapshots: user_id + payload) -->
+  <dialog id="beCloudDialog" style="color:#14243a;background:#fff;border-radius:14px;width:min(90vw,440px);padding:20px;">
+    <form id="beCloudForm">
+      <strong>BLUE EYE — Supabase সেটিংস</strong>
+      <p style="font-size:13px;margin:6px 0;">Project ID: <code>ajyoykygpvfyfbdtpnwu</code> (Table: <code>erp_snapshots</code>)</p>
+      <label for="beCloudUrl" style="color:#14243a;">API URL</label>
+      <input id="beCloudUrl" type="url" required style="color:#14243a;background:#fff;" />
+      <label for="beCloudKey" style="color:#14243a;">Publishable / Anon Key</label>
+      <input id="beCloudKey" type="password" required style="color:#14243a;background:#fff;" />
+      <p id="beCloudMsg" style="font-size:13px;margin-top:8px;"></p>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button type="submit">সেভ</button>
+        <button id="beCloudClose" type="button" class="ghost">বন্ধ</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const STORAGE_KEY = "BE_APPARELS_LIVE_V9";
+    const SESSION_KEY = "BE_APPARELS_LIVE_SESSION_V9";
+    const BE_CLOUD_STORAGE = "BE_SUPABASE_CONFIG_V1";
+    const BE_PROJECT_REF = "ajyoykygpvfyfbdtpnwu";
+    const BE_DEFAULT_URL = `https://${BE_PROJECT_REF}.supabase.co`;
+    const BE_SNAPSHOT_USER_ID = "blueeye-erp-main";
+    const BE_TABLE = "erp_snapshots";
+
+    const MEM_STORE = {
+      users: [
+        { id: "ADM-01", role: "admin", label: "Admin", username: "admin", password: "123" },
+        { id: "MAM-01", role: "mam", label: "Manager", username: "manager", password: "123" },
+        { id: "DLR-01", role: "dealer", label: "Dealer", username: "dealer", password: "123" },
+        { id: "SR-01", role: "sr", label: "SR", username: "sr", password: "123" }
+      ],
+      orders: [], returns: [], dealerReturns: [], dispatches: [], dealerPayments: [],
+      shops: { oldCount: 0, todayAdded: 0, directory: [] },
+      dealerSkuStock: {}, stock: { opening: 0, current: 0 },
+      targets: { mam: {}, dealer: {}, sr: {} }, userTargets: { mam: {}, dealer: {}, sr: {} },
+      commissionPayouts: [], monthlyCommissionHistory: [], messageLogs: [], rules: ""
+    };
+    const state = { lang: "bn", user: null, route: "home" };
+    let _pushTimer = null, _pulling = false;
+
+    function setCloudStatus(txt) {
+      const el = document.getElementById("cloudSyncStatus");
+      if (el) el.textContent = txt;
+    }
+
+    function savePersistentState() {
+      const payload = {
+        lang: state.lang,
+        sessionUserId: state.user ? state.user.id : null,
+        updatedAt: Date.now(),
+        store: MEM_STORE
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      if (state.user) {
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ userId: state.user.id, savedAt: Date.now() }));
+      }
+      if (!window.__BE_SKIP_CLOUD_PUSH && typeof window.pushToCloudDebounced === "function") {
+        window.pushToCloudDebounced();
+      }
+    }
+
+    function loadPersistentState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      try {
+        const p = JSON.parse(raw);
+        if (p.lang) state.lang = p.lang;
+        if (p.store) {
+          MEM_STORE.users = Array.isArray(p.store.users) && p.store.users.length ? p.store.users : MEM_STORE.users;
+          Object.assign(MEM_STORE, p.store);
+        }
+        if (p.sessionUserId) {
+          state.user = MEM_STORE.users.find(u => u.id === p.sessionUserId) || null;
+        }
+      } catch (_) {}
+    }
+
+    window.getBlueEyeSupabaseConfig = function () {
+      try {
+        const cfg = JSON.parse(localStorage.getItem(BE_CLOUD_STORAGE) || "null");
+        if (cfg && cfg.url && cfg.publishableKey) return cfg;
+      } catch (_) {}
+      return null;
+    };
+
+    window.openBlueEyeCloudSettings = function () {
+      const dlg = document.getElementById("beCloudDialog");
+      const cfg = window.getBlueEyeSupabaseConfig() || {};
+      document.getElementById("beCloudUrl").value = cfg.url || BE_DEFAULT_URL;
+      document.getElementById("beCloudKey").value = cfg.publishableKey || "";
+      document.getElementById("beCloudMsg").textContent = "";
+      dlg.showModal();
+    };
+
+    document.getElementById("beCloudClose").onclick = () => document.getElementById("beCloudDialog").close();
+    document.getElementById("beCloudForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const url = new URL(document.getElementById("beCloudUrl").value.trim());
+      const key = document.getElementById("beCloudKey").value.trim();
+      localStorage.setItem(BE_CLOUD_STORAGE, JSON.stringify({ url: url.origin, publishableKey: key }));
+      setCloudStatus("Cloud: Pulling...");
+      const ok = await window.pullFromCloud(true);
+      if (ok) await pushToCloudNow();
+      document.getElementById("beCloudMsg").textContent = ok
+        ? "সেভ ও erp_snapshots সিঙ্ক সফল হয়েছে!"
+        : "সেভ হয়েছে; Supabase RLS/Table অনুমোদন যাচাই করুন।";
+    };
+
+    async function pushToCloudNow() {
+      const cfg = window.getBlueEyeSupabaseConfig();
+      if (!cfg || _pulling) return false;
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      setCloudStatus("Cloud: Pushing...");
+      try {
+        const payload = JSON.parse(raw);
+        const res = await fetch(`${cfg.url}/rest/v1/${BE_TABLE}?on_conflict=user_id`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": cfg.publishableKey,
+            "Authorization": "Bearer " + cfg.publishableKey,
+            "Prefer": "resolution=merge-duplicates,return=minimal"
+          },
+          body: JSON.stringify({
+            user_id: BE_SNAPSHOT_USER_ID,
+            payload,
+            updated_at: new Date().toISOString()
+          })
+        });
+        setCloudStatus(res.ok ? "Cloud: Synced" : `Cloud: HTTP ${res.status}`);
+        return res.ok;
+      } catch (_) {
+        setCloudStatus("Cloud: Offline");
+        return false;
+      }
+    }
+
+    window.pushToCloudDebounced = function () {
+      if (_pushTimer) clearTimeout(_pushTimer);
+      _pushTimer = setTimeout(pushToCloudNow, 800);
+    };
+
+    window.pullFromCloud = async function (silent) {
+      const cfg = window.getBlueEyeSupabaseConfig();
+      if (!cfg) return false;
+      _pulling = true;
+      try {
+        const q = `${cfg.url}/rest/v1/${BE_TABLE}?user_id=eq.${encodeURIComponent(BE_SNAPSHOT_USER_ID)}&select=payload,updated_at&limit=1`;
+        const res = await fetch(q, {
+          headers: { "apikey": cfg.publishableKey, "Authorization": "Bearer " + cfg.publishableKey }
+        });
+        if (!res.ok) { setCloudStatus(`Cloud: HTTP ${res.status}`); return false; }
+        const rows = await res.json();
+        if (!Array.isArray(rows) || !rows.length || !rows[0].payload) {
+          setCloudStatus("Cloud: Empty");
+          return true;
+        }
+        const localRaw = localStorage.getItem(STORAGE_KEY);
+        const localObj = localRaw ? JSON.parse(localRaw) : null;
+        const cloudTime = Date.parse(rows[0].updated_at || 0) || 0;
+        const localTime = (localObj && localObj.updatedAt) || 0;
+        if (cloudTime >= localTime) {
+          window.__BE_SKIP_CLOUD_PUSH = true;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...rows[0].payload, updatedAt: cloudTime }));
+          loadPersistentState();
+          window.__BE_SKIP_CLOUD_PUSH = false;
+          render();
+        }
+        setCloudStatus("Cloud: Live Synced");
+        return true;
+      } catch (_) {
+        if (!silent) setCloudStatus("Cloud: Error");
+        return false;
+      } finally {
+        _pulling = false;
+      }
+    };
+
+    function addOrder(dealer, sku, qty, amount) {
+      MEM_STORE.orders.push({
+        id: "ORD-" + Date.now(),
+        dealer,
+        sku,
+        qty: Number(qty) || 0,
+        amount: Number(amount) || 0,
+        by: state.user ? state.user.username : "system",
+        createdAt: new Date().toLocaleString("bn-BD")
+      });
+      MEM_STORE.stock.current = Math.max(0, (Number(MEM_STORE.stock.current) || 0) - (Number(qty) || 0));
+      savePersistentState();
+      render();
+    }
+
+    function updateStock(opening, current) {
+      MEM_STORE.stock.opening = Number(opening) || 0;
+      MEM_STORE.stock.current = Number(current) || 0;
+      savePersistentState();
+      render();
+    }
+
+    function addPayment(dealer, amount, method) {
+      MEM_STORE.dealerPayments.push({
+        id: "PAY-" + Date.now(),
+        dealer,
+        amount: Number(amount) || 0,
+        method: method || "Cash",
+        createdAt: new Date().toLocaleString("bn-BD")
+      });
+      savePersistentState();
+      render();
+    }
+
+    function render() {
+      const pill = document.getElementById("sessionPill");
+      if (state.user && pill) pill.textContent = `${state.user.username} • ${state.user.label}`;
+      const btnLang = document.getElementById("btnLang");
+      if (btnLang) btnLang.textContent = state.lang === "bn" ? "EN" : "BN";
+      const root = document.getElementById("viewRoot");
+      if (!root) return;
+
+      const totalOrderAmt = MEM_STORE.orders.reduce((s, o) => s + (Number(o.amount) || 0), 0);
+      const totalPayAmt = MEM_STORE.dealerPayments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+
+      if (state.route === "orders") {
+        root.innerHTML = `
+          <div class="panel">
+            <h2>নতুন অর্ডার এন্ট্রি</h2>
+            <form id="orderForm" class="grid-2">
+              <div><label>ডিলার নাম</label><input id="ordDealer" required placeholder="Dealer-01" /></div>
+              <div><label>SKU / আইটেম</label><input id="ordSku" required placeholder="Blue Eye Polo - L" /></div>
+              <div><label>পরিমাণ (pcs)</label><input id="ordQty" type="number" min="1" required /></div>
+              <div><label>মোট টাকা (BDT)</label><input id="ordAmt" type="number" min="0" required /></div>
+              <div class="row"><button class="ok" type="submit">অর্ডার সেভ ও সিঙ্ক</button></div>
+            </form>
+          </div>
+          <div class="panel">
+            <h3>অর্ডার তালিকা (${MEM_STORE.orders.length})</h3>
+            <table>
+              <thead><tr><th>ID</th><th>Dealer</th><th>SKU</th><th>Qty</th><th>Amount</th><th>Time</th></tr></thead>
+              <tbody>
+                ${MEM_STORE.orders.map(o => `<tr><td>${o.id}</td><td>${o.dealer}</td><td>${o.sku}</td><td>${o.qty}</td><td>${o.amount}</td><td>${o.createdAt}</td></tr>`).join("") || `<tr><td colspan="6">কোনো অর্ডার নেই</td></tr>`}
+              </tbody>
+            </table>
+          </div>`;
+        document.getElementById("orderForm").onsubmit = (e) => {
+          e.preventDefault();
+          addOrder(
+            document.getElementById("ordDealer").value.trim(),
+            document.getElementById("ordSku").value.trim(),
+            document.getElementById("ordQty").value,
+            document.getElementById("ordAmt").value
+          );
+        };
+        return;
+      }
+
+      if (state.route === "stock") {
+        root.innerHTML = `
+          <div class="panel">
+            <h2>স্টক আপডেট</h2>
+            <form id="stockForm" class="grid-2">
+              <div><label>Opening Stock</label><input id="stkOpen" type="number" value="${MEM_STORE.stock.opening}" /></div>
+              <div><label>Current Stock</label><input id="stkCurr" type="number" value="${MEM_STORE.stock.current}" /></div>
+              <div class="row"><button class="ok" type="submit">স্টক সেভ ও সিঙ্ক</button></div>
+            </form>
+          </div>`;
+        document.getElementById("stockForm").onsubmit = (e) => {
+          e.preventDefault();
+          updateStock(document.getElementById("stkOpen").value, document.getElementById("stkCurr").value);
+        };
+        return;
+      }
+
+      if (state.route === "payments") {
+        root.innerHTML = `
+          <div class="panel">
+            <h2>ডিলার পেমেন্ট এন্ট্রি</h2>
+            <form id="payForm" class="grid-2">
+              <div><label>ডিলার নাম</label><input id="payDealer" required /></div>
+              <div><label>টাকার পরিমাণ</label><input id="payAmt" type="number" min="1" required /></div>
+              <div><label>মাধ্যম</label><select id="payMethod"><option>Cash</option><option>bKash</option><option>Nagad</option><option>Bank Transfer</option></select></div>
+              <div class="row"><button class="ok" type="submit">পেমেন্ট সেভ ও সিঙ্ক</button></div>
+            </form>
+          </div>
+          <div class="panel">
+            <h3>পেমেন্ট লগ (${MEM_STORE.dealerPayments.length})</h3>
+            <table>
+              <thead><tr><th>ID</th><th>Dealer</th><th>Amount</th><th>Method</th><th>Time</th></tr></thead>
+              <tbody>
+                ${MEM_STORE.dealerPayments.map(p => `<tr><td>${p.id}</td><td>${p.dealer}</td><td>${p.amount}</td><td>${p.method}</td><td>${p.createdAt}</td></tr>`).join("") || `<tr><td colspan="5">কোনো পেমেন্ট নেই</td></tr>`}
+              </tbody>
+            </table>
+          </div>`;
+        document.getElementById("payForm").onsubmit = (e) => {
+          e.preventDefault();
+          addPayment(
+            document.getElementById("payDealer").value.trim(),
+            document.getElementById("payAmt").value,
+            document.getElementById("payMethod").value
+          );
+        };
+        return;
+      }
+
+      root.innerHTML = `
+        <div class="panel">
+          <h2>BLUE EYE ERP — Cloud Sync Active</h2>
+          <p style="font-size:13px;color:var(--muted);margin-top:4px;">
+            Orders: ${MEM_STORE.orders.length} (৳${totalOrderAmt}) • Payments: ${MEM_STORE.dealerPayments.length} (৳${totalPayAmt}) • Stock: ${MEM_STORE.stock.current}
+          </p>
+          <div class="row">
+            <button onclick="openBlueEyeCloudSettings()">Database Setup</button>
+            <button class="ghost" onclick="state.route='orders';render();">অর্ডার এন্ট্রি</button>
+            <button class="ghost" onclick="state.route='stock';render();">স্টক</button>
+            <button class="ghost" onclick="state.route='payments';render();">পেমেন্ট</button>
+          </div>
+        </div>`;
+    }
+
+    document.getElementById("btnMenu").onclick = () => {
+      document.getElementById("navDrawer").classList.toggle("hidden");
+    };
+    document.querySelectorAll("#navDrawer [data-route]").forEach(btn => {
+      btn.onclick = () => {
+        state.route = btn.dataset.route;
+        document.getElementById("navDrawer").classList.add("hidden");
+        render();
+      };
+    });
+    document.getElementById("btnLang").onclick = () => {
+      state.lang = state.lang === "bn" ? "en" : "bn";
+      savePersistentState();
+      render();
+    };
+    document.getElementById("btnProfile").onclick = () => {
+      if (state.user) alert(`User: ${state.user.username}
+Role: ${state.user.label}
+ID: ${state.user.id}`);
+    };
+    document.getElementById("btnLogout").onclick = () => {
+      state.user = null;
+      localStorage.removeItem(SESSION_KEY);
+      savePersistentState();
+      document.getElementById("appShell").classList.add("hidden");
+      document.getElementById("loginGate").classList.remove("hidden");
+    };
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const u = document.getElementById("loginUser").value.trim().toLowerCase();
+      const p = document.getElementById("loginPass").value.trim();
+      const found = MEM_STORE.users.find(x => (x.username.toLowerCase() === u || x.id.toLowerCase() === u) && x.password === p);
+      if (!found) { document.getElementById("loginErr").textContent = "ভুল Username বা Password।"; return; }
+      state.user = found;
+      savePersistentState();
+      document.getElementById("loginGate").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
+      render();
+    });
+
+    document.getElementById("btnSyncNow").onclick = async () => {
+      await pushToCloudNow();
+      await window.pullFromCloud(true);
+    };
+
+    loadPersistentState();
+    if (state.user) {
+      document.getElementById("loginGate").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
+      render();
+    }
+    if (window.getBlueEyeSupabaseConfig()) {
+      window.pullFromCloud(true);
+      setInterval(() => window.pullFromCloud(true), 15000);
+    }
+  </script>
+</body>
+</html>
